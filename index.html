@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบรันคิวรับลูกค้าออนไลน์</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0284c7;
+      --bg: #f0f9ff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; font-family: 'Kanit', sans-serif; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 500px; margin: 0 auto; }
+
+    header { text-align: center; margin-bottom: 16px; }
+    header h1 { font-size: 1.4rem; font-weight: 700; }
+    header p { font-size: 0.85rem; color: var(--muted); }
+
+    .active-card {
+      background: linear-gradient(135deg, #0369a1 0%, #0f172a 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(3, 105, 161, 0.22);
+      margin-bottom: 20px;
+    }
+    .badge-now {
+      background: #38bdf8;
+      color: #082f49;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 99px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+    .current-name { font-size: 2.5rem; font-weight: 700; margin-bottom: 6px; line-height: 1.2; }
+    .current-stat { font-size: 0.9rem; color: #bae6fd; margin-bottom: 16px; }
+
+    .note-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .note-input::placeholder { color: #cbd5e1; }
+
+    .btn-group { display: flex; gap: 10px; }
+    button {
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-claim { background: var(--success); color: #fff; flex: 2; padding: 14px; font-size: 1.05rem; }
+    .btn-skip { background: rgba(255,255,255,0.18); color: #fff; flex: 1; padding: 14px; font-size: 0.95rem; }
+
+    .section-title { font-size: 1rem; font-weight: 600; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .queue-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .queue-item {
+      background: var(--card);
+      padding: 12px 14px;
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .queue-item.paused { opacity: 0.65; background: #f8fafc; border: 1px dashed #cbd5e1; }
+    .queue-left { display: flex; align-items: center; gap: 10px; }
+    .order-num {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--text);
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+    }
+    .queue-item.active-turn .order-num { background: var(--primary); color: #fff; }
+    .sales-name { font-size: 1.05rem; font-weight: 600; }
+    .status-pill { font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; margin-left: 6px; font-weight: 600; }
+    .pill-paused { background: #fef3c7; color: #b45309; }
+    .pill-active-turn { background: #e0f2fe; color: #0369a1; }
+
+    .queue-right { display: flex; align-items: center; gap: 8px; }
+    .sales-count { font-size: 0.82rem; color: var(--muted); background: #f1f5f9; padding: 4px 8px; border-radius: 8px; }
+    .btn-toggle {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .btn-toggle.to-active { background: #dcfce7; color: #15803d; }
+
+    .log-box { background: var(--card); border-radius: 14px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .log-item { font-size: 0.85rem; padding: 8px 0; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; gap: 8px; }
+    .log-item:last-child { border-bottom: none; }
+    .tag-claim { color: var(--success); font-weight: 600; }
+    .tag-skip { color: var(--warning); font-weight: 600; }
+    .tag-pause { color: #b45309; font-weight: 600; }
+
+    .footer-actions { text-align: center; margin-top: 20px; }
+    .auto-reset-note { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .btn-reset { background: transparent; color: var(--muted); font-size: 0.8rem; text-decoration: underline; padding: 6px; }
+
+    .loading {
+      position: fixed; inset: 0; background: rgba(255,255,255,0.8);
+      display: none; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 1.1rem; z-index: 99;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="loading" id="loading">กำลังอัปเดตคิวออนไลน์...</div>
+
+  <header>
+    <h1>🌐 ระบบรันคิวรับลูกค้าออนไลน์</h1>
+    <p id="lastUpdate">กำลังโหลดข้อมูล...</p>
+  </header>
+
+  <div class="active-card">
+    <span class="badge-now">ถึงคิวรับลูกค้าออนไลน์</span>
+    <div class="current-name" id="currentName">-</div>
+    <div class="current-stat" id="currentStat">วันนี้รับออนไลน์ไปแล้ว 0 เคส</div>
+
+    <input type="text" id="noteInput" class="note-input" placeholder="หมายเหตุ (เช่น ทักเพจ / LINE / โทรนัด / จองคิว)">
+
+    <div class="btn-group">
+      <button class="btn-claim" id="btnClaim" onclick="handleAction('claim')">✓ กดรับลูกค้าออนไลน์</button>
+      <button class="btn-skip" id="btnSkip" onclick="handleAction('skip')">ข้ามคิว</button>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <span>ลำดับคิวออนไลน์ทั้งหมด (1 → 4)</span>
+    <button onclick="fetchQueue()" style="font-size:0.8rem; padding:4px 10px; background:#e2e8f0;">รีเฟรช</button>
+  </div>
+  <div class="queue-list" id="queueList"></div>
+
+  <div class="section-title"><span>ประวัติรับลูกค้าออนไลน์ล่าสุด</span></div>
+  <div class="log-box" id="logList">
+    <div style="text-align:center; color:#94a3b8; font-size:0.85rem;">ยังไม่มีรายการ</div>
+  </div>
+
+  <div class="footer-actions">
+    <div class="auto-reset-note" id="autoResetStatus">ระบบรีเซ็ตยอดอัตโนมัติทุกวันเมื่อเริ่มวันใหม่</div>
+    <button class="btn-reset" onclick="confirmReset()">รีเซ็ตยอดรับลูกค้าออนไลน์ทันที</button>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyaHjQso87jTykBVPJt72cgz8_BYVRTM0pW7qLjIMU9-KYLKLK_2D04A8PMXGTCKsnwTw/exec';
+    const CHANNEL = 'online';
+    let isProcessing = false;
+
+    window.onload = () => {
+      fetchQueue();
+      setInterval(() => {
+        if (!isProcessing) fetchQueue(true);
+      }, 10000);
+    };
+
+    async function fetchQueue(silent = false) {
+      if (!silent) showLoading(true);
+      try {
+        const res = await fetch(`${API_URL}?channel=${CHANNEL}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        renderUI(data);
+        updateClock();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('lastUpdate').innerText = 'เชื่อมต่อฐานข้อมูลไม่สำเร็จ: ' + err.message;
+      } finally {
+        if (!silent) showLoading(false);
+      }
+    }
+
+    async function handleAction(actionType, salesId = '') {
+      if (isProcessing) return;
+      isProcessing = true;
+      showLoading(true);
+      setButtonsDisabled(true);
+
+      const note = document.getElementById('noteInput').value.trim();
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: actionType, salesId: salesId, note: note, channel: CHANNEL })
+        });
+        const result = await res.json();
+
+        if (result.status === 'success') {
+          document.getElementById('noteInput').value = '';
+          renderUI(result.data);
+          updateClock();
+        } else {
+          alert('เกิดข้อผิดพลาด: ' + result.message);
+        }
+      } catch (err) {
+        alert('ไม่สามารถบันทึกข้อมูลได้: ' + err.message);
+      } finally {
+        isProcessing = false;
+        showLoading(false);
+        setButtonsDisabled(false);
+      }
+    }
+
+    function toggleSalesStatus(salesId, currentStatus, salesName) {
+      const msg = currentStatus === 'active'
+        ? `ยืนยันให้ "${salesName}" พักคิวออนไลน์ (ลา/หยุด) และย้ายไปต่อท้ายคิวใหม่หรือไม่?`
+        : `ยืนยันให้ "${salesName}" กลับมาพร้อมรับคิวออนไลน์ต่อท้ายแถวหรือไม่?`;
+      if (confirm(msg)) {
+        handleAction('toggle_status', salesId);
+      }
+    }
+
+    function confirmReset() {
+      if (confirm('ยืนยันการรีเซ็ตยอดรับลูกค้าออนไลน์วันนี้ของทุกคนเป็น 0 ใช่หรือไม่?')) {
+        handleAction('reset');
+      }
+    }
+
+    function renderUI(data) {
+      const queue = data.queue || [];
+      const logs = data.logs || [];
+
+      if (data.resetDate) {
+        document.getElementById('autoResetStatus').innerText =
+          `รีเซ็ตอัตโนมัติทุกวันเมื่อเริ่มวันใหม่ (รอบล่าสุด: ${data.resetDate})`;
+      }
+
+      const activePerson = queue.find(p => p.status === 'active');
+      if (activePerson) {
+        document.getElementById('currentName').innerText = activePerson.name;
+        document.getElementById('currentStat').innerText = `วันนี้รับออนไลน์ไปแล้ว ${activePerson.count} เคส`;
+        document.getElementById('btnClaim').disabled = false;
+        document.getElementById('btnSkip').disabled = false;
+      } else {
+        document.getElementById('currentName').innerText = 'พักคิวทั้งหมด';
+        document.getElementById('currentStat').innerText = 'ไม่มีเซลล์ที่พร้อมรับคิวออนไลน์ในขณะนี้';
+        document.getElementById('btnClaim').disabled = true;
+        document.getElementById('btnSkip').disabled = true;
+      }
+
+      const listEl = document.getElementById('queueList');
+      listEl.innerHTML = queue.map((person) => {
+        const isPaused = person.status === 'paused';
+        const isCurrentTurn = activePerson && person.id === activePerson.id;
+
+        let pillHtml = '';
+        if (isPaused) {
+          pillHtml = `<span class="status-pill pill-paused">ลา/หยุด</span>`;
+        } else if (isCurrentTurn) {
+          pillHtml = `<span class="status-pill pill-active-turn">คิวปัจจุบัน</span>`;
+        }
+
+        const btnLabel = isPaused ? 'กลับเข้าคิว' : 'ลา/หยุด';
+        const btnClass = isPaused ? 'btn-toggle to-active' : 'btn-toggle';
+
+        return `
+          <div class="queue-item ${isPaused ? 'paused' : ''} ${isCurrentTurn ? 'active-turn' : ''}">
+            <div class="queue-left">
+              <div class="order-num">${person.order}</div>
+              <div class="sales-name">${person.name}${pillHtml}</div>
+            </div>
+            <div class="queue-right">
+              <div class="sales-count">รับแล้ว ${person.count} เคส</div>
+              <button class="${btnClass}" onclick="toggleSalesStatus('${person.id}', '${person.status}', '${person.name}')">${btnLabel}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const logEl = document.getElementById('logList');
+      if (logs.length === 0) {
+        logEl.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:0.85rem;">ยังไม่มีรายการ</div>';
+      } else {
+        logEl.innerHTML = logs.map(log => {
+          let tagClass = 'tag-pause';
+          if (log.action === 'รับลูกค้า') tagClass = 'tag-claim';
+          else if (log.action === 'ข้ามคิว') tagClass = 'tag-skip';
+
+          const timeOnly = String(log.time).split(' ')[1] || log.time;
+          return `
+            <div class="log-item">
+              <div>
+                <strong>${log.name}</strong>
+                <span class="${tagClass}">[${log.action}]</span>
+                ${log.note ? `<span style="color:#64748b;">- ${log.note}</span>` : ''}
+              </div>
+              <div style="color:#94a3b8; white-space:nowrap;">${timeOnly}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function updateClock() {
+      const now = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('lastUpdate').innerText = `อัปเดตล่าสุด: ${now}`;
+    }
+
+    function showLoading(show) {
+      document.getElementById('loading').style.display = show ? 'flex' : 'none';
+    }
+
+    function setButtonsDisabled(disabled) {
+      document.getElementById('btnClaim').disabled = disabled;
+      document.getElementById('btnSkip').disabled = disabled;
+      document.querySelectorAll('.btn-toggle').forEach(b => b.disabled = disabled);
+    }
+  </script>
+</body>
+</html>
